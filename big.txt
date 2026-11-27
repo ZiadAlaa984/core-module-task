@@ -1,0 +1,76 @@
+Welcome to the captivating world of streams in Node.js! In this blog, we will embark on an exciting journey to explore the realm of streams and delve into the powerful features of ReadStream and WriteStream.
+
+Streams provide a flexible and efficient way to handle data in Node.js, especially when dealing with large files or processing data in real-time. Throughout this blog, we will cover essential techniques, along with real-world examples, to help you fully grasp the potential of ReadStream and WriteStream. By the end of this journey, you will have a solid understanding of how to leverage streams for optimized file operations and data manipulation in your Node.js applications. Get ready to unlock the power of streams and take your Node.js skills to the next level!
+
+What are Streams?
+Streams in Node.js are like pipelines that enable us to read and write data from various sources. They make it easy to read data from files, network connections, or other sources, and write it to files, network connections, or other destinations. Streams are especially handy when working with large amounts of data since they process it in smaller, manageable chunks instead of all at once. They also offer a convenient way to transfer data between different sources and destinations without manual handling.
+
+In simpler words, the stream is the flow of data from one source to another.
+
+Types of stream
+There are four fundamental stream types within Node.js:
+
+Writable: streams to which data can be written (for example, fs.createWriteStream()).
+Readable: streams from which data can be read (for example, fs.createReadStream()).
+Duplex: streams that are both Readable and Writable (for example, net.Socket).
+Transform: Duplex streams that can modify or transform the data as it is written and read (for example, zlib.createDeflate()).
+This blog will explore the details of ReadStream and WriteStream, specifically highlighting their usage for file operations.
+
+WriteStream in NodeJS
+Writestream is a powerful stream type that enables developers to effortlessly write data to various destinations like files. With Writestream, you can seamlessly process substantial data volumes without concerns about memory consumption or performance bottlenecks. It offers a convenient solution for creating custom streams tailored to your application’s needs.
+
+Creating WriteStream
+In this blog, we will explore the various events, properties, and methods offered by the WriteStream object.
+
+To create a WriteStream in Node.js, we can use the createWriteStream function provided by the fs module. This function allows you to specify the filename you want to write to, and optionally, you can pass additional options as well.
+
+const fs = require("fs");
+
+// immediately invoked function expression (IIFE)
+(() => {
+    // creating writestream object
+    const writeStream = fs.createWriteStream("destination.txt")
+})()
+If the destination.txt file does not exist then write stream will create the file for you.
+
+To write data into a file using the WriteStream object, you can utilize the write method.
+
+const fs = require("fs");
+
+// immediately invoked function expression (IIFE)
+(() => {
+    // creating writestream object
+    const writeStream = fs.createWriteStream("destination.txt")
+
+    for (let index = 0; index < 100000; index++) {
+        writeStream.write(`${index} `)
+    }
+})()
+To properly handle the completion of writing data, it is important to close the WriteStream. We can achieve this by utilizing the close method on the WriteStream object. By invoking writeStream.close(), you ensure that any pending operations are finalized, resources are released, and the WriteStream is gracefully closed.
+
+const writeStream = fs.createWriteStream("destination.txt")
+writeStream.close()
+When you call writeStream.write(data) in Node.js, the data is not immediately written directly into the file instead, it is initially written to a buffer. The buffer acts as a temporary storage area for the data. As more data is written, it accumulates in the buffer until it reaches its capacity.
+
+Once the buffer is full, the entire contents of the buffer are written to the file. This process ensures that the data is efficiently written in chunks, reducing the number of disk operations and improving overall performance. It also helps in optimizing resource utilization, especially when dealing with large amounts of data.
+
+By default, the buffer size for a WriteStream in Node.js is set to 16kB (16384 bytes), which is known as the highWaterMark value. However, you have the flexibility to modify this value according to your specific requirements.
+
+To change the highWaterMark value when creating a WriteStream, you can use the fs.createWriteStream method and provide the desired value as an option. For example:
+
+fs.createWriteStream("destination.txt", { highWaterMark: 400 });
+In this example, the highWaterMark value is set to 400 bytes. Adjusting the highWaterMark allows you to control the buffer size and optimize the balance between memory consumption and the frequency of disk writes.
+
+Get Shailesh B’s stories in your inbox
+Join Medium for free to get updates from this writer.
+
+Enter your email
+Subscribe
+
+Remember me for faster sign in
+
+To avoid memory issues, it’s important to empty the buffer before writing more data to a file. When the buffer becomes full, any additional data will be stored in memory until the buffer is cleared. Accumulating data in the buffer without emptying it can consume excessive memory, especially with large datasets, leading to performance and stability problems.
+
+To avoid memory issues, the WriteStream object’s write methods return a boolean indicating if the buffer is full. By pausing or stopping the data source while writing, we can prevent excessive data accumulation. The WriteStream also emits a “drain” event when the buffer is emptied and the data is successfully written to the file. By listening to this event, we can know when it’s safe to resume reading from the source.
+
+Here is an example of the same
